@@ -1,0 +1,14 @@
+# Konfiguration für `cargo audit` (lokal und im Workflow security-audit.yml).
+#
+# Jede Ausnahme braucht eine Begründung und sollte entfernt werden, sobald
+# ein Update möglich ist.
+
+[advisories]
+ignore = [
+    # quick-xml 0.38.4 kommt nur über plist -> tauri-utils herein und wird
+    # zur Build-Zeit genutzt, um die eigenen plist-Dateien des Projekts zu
+    # lesen (keine fremden Eingaben). Die Korrektur erfordert quick-xml
+    # >= 0.41, also ein Update von plist/tauri-utils durch Tauri.
+    "RUSTSEC-2026-0194", # Quadratische Laufzeit bei doppelten Attributnamen
+    "RUSTSEC-2026-0195", # Unbegrenzte Allokation bei Namespace-Deklarationen
+]

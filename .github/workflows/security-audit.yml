@@ -1,0 +1,49 @@
+name: Security Audit
+
+# Prüft die Rust-Abhängigkeiten (src-tauri/Cargo.lock) gegen die
+# RustSec-Datenbank. npm audit deckt nur package-lock.json ab, deshalb
+# fehlen Rust-Lücken dort.
+#
+# Ausnahmen stehen begründet in src-tauri/.cargo/audit.toml.
+# Warnungen (z. B. "unmaintained") lassen den Lauf nicht scheitern, nur
+# echte Sicherheitslücken.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src-tauri/Cargo.toml"
+      - "src-tauri/Cargo.lock"
+      - "src-tauri/.cargo/audit.toml"
+      - ".github/workflows/security-audit.yml"
+  pull_request:
+    paths:
+      - "src-tauri/Cargo.toml"
+      - "src-tauri/Cargo.lock"
+      - "src-tauri/.cargo/audit.toml"
+      - ".github/workflows/security-audit.yml"
+  # Wöchentlich, damit neu veröffentlichte Advisories auch ohne
+  # Code-Änderung auffallen (montags 06:00 UTC).
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cargo-audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src-tauri
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: cargo-audit installieren
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
+      - name: cargo audit
+        run: cargo audit
